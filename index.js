@@ -1,9 +1,16 @@
 import express from 'express'
+import morgan from 'morgan'
 
 const app = express()
 
 app.use(express.json())
+app.use(morgan('dev'))
 
+morgan.token('body', (request) => {
+  return JSON.stringify(request.body)
+})
+
+app.use(morgan(':method :url :status :body'))
 
 let persons = [
     { 
