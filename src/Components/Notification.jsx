@@ -1,23 +1,9 @@
-const ErrorNotification = ({ errorMessage }) => {
-    if (errorMessage === null) {
-        return null
-    }
-    return (
-        <div className="errorMessage">
-            {errorMessage}
-        </div>
-    )
+const Notification = ({ message }) => {
+  if (message === null) {
+    return null
+  }
+
+  return <div className="error">{message}</div>
 }
 
-const SuccessNotification = ({ successMessage }) => {
-    if (successMessage === null) {
-        return null
-    }
-    return (
-        <div className="successMessage">
-            {successMessage}
-        </div>
-    )
-}
-
-export default { ErrorNotification, SuccessNotification }
+export default Notification

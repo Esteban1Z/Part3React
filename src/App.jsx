@@ -1,50 +1,83 @@
-import { useState, useEffect } from "react"
-import Persons from "./Components/Persons"
-import Filter from "./Components/Filter"
-import PersonsForm from "./Components/Personsform"
-import personservices from './services/persons'
-import notification from './Components/Notification'
+import { useState, useEffect } from 'react'
+import Footer from './Components/Footer.jsx'
+import Note from './components/Note'
+import Notification from './components/Notification'
+import noteService from './services/notes'
 
 const App = () => {
-  const [filter, setFilter] = useState('')
-  const [persons, setPersons] = useState([])
-  const [successMessage, setSuccessMessage] = useState(null)
+  const [notes, setNotes] = useState([])
+  const [newNote, setNewNote] = useState('')
+  const [showAll, setShowAll] = useState(true)
   const [errorMessage, setErrorMessage] = useState(null)
 
   useEffect(() => {
-    personservices
-      .getAll()
-      .then(response => {
-        setPersons(response.data)
-      })
+    noteService.getAll().then(initialNotes => {
+      setNotes(initialNotes)
+    })
   }, [])
 
-  const personsToShow = persons.filter(person => person.name.includes(filter))
+  const addNote = event => {
+    event.preventDefault()
+    const noteObject = {
+      content: newNote,
+      important: Math.random() > 0.5
+    }
 
-  const handleFilterChange = (event) => {
-    setFilter(event.target.value)
+    noteService.create(noteObject).then(returnedNote => {
+      setNotes(notes.concat(returnedNote))
+      setNewNote('')
+    })
   }
+
+  const toggleImportanceOf = id => {
+    const note = notes.find(n => n.id === id)
+    const changedNote = { ...note, important: !note.important }
+
+    noteService
+      .update(id, changedNote)
+      .then(returnedNote => {
+        setNotes(notes.map(note => (note.id !== id ? note : returnedNote)))
+      })
+      .catch(error => {
+        setErrorMessage(
+          `Note '${note.content}' was already removed from server`
+        )
+        setTimeout(() => {
+          setErrorMessage(null)
+        }, 5000)
+        setNotes(notes.filter(n => n.id !== id))
+      })
+  }
+
+  const handleNoteChange = event => {
+    setNewNote(event.target.value)
+  }
+
+  const notesToShow = showAll ? notes : notes.filter(note => note.important)
 
   return (
     <div>
-      <h2>Phonebook</h2>
-      
-      {/* Las notificaciones se muestran aquí arriba */}
-      <notification.ErrorNotification errorMessage={errorMessage} />
-      <notification.SuccessNotification successMessage={successMessage} />
-
-      <Filter filter={filter} handleFilterChange={handleFilterChange} />
-      
-      {/* Pasamos setSuccessMessage y setErrorMessage como props */}
-      <PersonsForm 
-persons={personsToShow} 
-  setPersons={setPersons} 
-  setSuccessMessage={setSuccessMessage} 
-  setErrorMessage={setErrorMessage}
-      />
-
-      <h2>Numbers</h2>
-      <Persons persons={personsToShow} setPersons={setPersons} setErrorMessage={setErrorMessage} />
+      <h1>Notes</h1>
+      <Notification message={errorMessage} />
+      <div>
+        <button onClick={() => setShowAll(!showAll)}>
+          show {showAll ? 'important' : 'all'}
+        </button>
+      </div>
+      <ul>
+        {notesToShow.map(note => (
+          <Note
+            key={note.id}
+            note={note}
+            toggleImportance={() => toggleImportanceOf(note.id)}
+          />
+        ))}
+      </ul>
+      <form onSubmit={addNote}>
+        <input value={newNote} onChange={handleNoteChange} />
+        <button type="submit">save</button>
+      </form>
+      <Footer />
     </div>
   )
 }
