@@ -1,10 +1,13 @@
 import express from 'express'
 import morgan from 'morgan'
+import cors from 'cors'
 
 const app = express()
 
+app.use(cors())
 app.use(express.json())
 app.use(morgan('dev'))
+app.use(express.static('dist'))
 
 morgan.token('body', (request) => {
   return JSON.stringify(request.body)
@@ -55,7 +58,7 @@ const hora = new Date().toLocaleTimeString([], {
 });
 
 app.get('/info', (request, response) => {
-  response.send(`<p>Phonebook has info for ${maxId} people</p><p>${hora}</p>`)
+  response.send(`<p>Phonebook has info for ${persons.length} people</p><p>${hora}</p>`)
 })
 
 
@@ -104,7 +107,7 @@ app.delete('/api/persons/:id', (request, response) => {
   response.status(204).end()
 })
 
-const PORT = 3001
+const PORT = process.env.PORT || 3001
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`)
 })

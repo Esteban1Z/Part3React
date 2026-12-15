@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const baseurl = 'http://localhost:3001/api/persons'
+const baseurl = '/api/persons'
 
 const getAll = () => {
     return axios.get(baseurl)
@@ -11,7 +11,7 @@ const create = (newObject) => {
 }
 
 const update = (id, newObject) => {
-    return axios.put('${baseurl}/${id}', newObject)
+    return axios.put(`${baseurl}/${id}`, newObject)
 }
 
 const erase = (id) =>{
